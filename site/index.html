@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cucumber Gradle Jenkins Xray</title>
+<meta name="description" content="BDD UI tests (Cucumber 7 + Selenium 4 + Gradle) run by tag from Jenkins and imported into Jira Xray Cloud with PDF evidence. Tsoft challenge, May 2023; CI added in 2026.">
+<style>
+:root{--bg:#f7f8fa;--fg:#1b1f24;--mut:#57606a;--card:#fff;--line:#d0d7de;--acc:#1f6feb;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#8b949e;--card:#161b22;--line:#30363d;--acc:#58a6ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);z-index:1}
+nav{max-width:960px;margin:auto;padding:10px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+nav b{margin-right:auto}
+a{color:var(--acc)}
+main{max-width:960px;margin:auto;padding:0 16px 48px}
+section{padding-top:28px}
+h1{font-size:1.7rem;line-height:1.25;margin:.2em 0}
+h2{font-size:1.35rem;border-bottom:1px solid var(--line);padding-bottom:4px}
+.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--bg)}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.88rem}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px;overflow-x:auto}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.warn{color:var(--warn);font-weight:600}
+svg{width:100%;min-width:640px;height:auto;display:block}
+.st rect{fill:var(--card);stroke:var(--line);stroke-width:2}
+.st text{fill:var(--fg);font:600 13px system-ui,sans-serif;text-anchor:middle}
+.st text.s{font-weight:400;fill:var(--mut);font-size:12px}
+.ln{stroke:var(--acc);stroke-width:2.5;fill:none;stroke-dasharray:6 6;animation:flow 1s linear infinite}
+.ln.dim{stroke:var(--mut);opacity:.6}
+@keyframes flow{to{stroke-dashoffset:-12}}
+.st{animation:pulse 7s infinite}
+.st:nth-of-type(2){animation-delay:1s}.st:nth-of-type(3){animation-delay:2s}.st:nth-of-type(4){animation-delay:3s}.st:nth-of-type(5){animation-delay:4s}.st:nth-of-type(6){animation-delay:5s}
+@keyframes pulse{0%,12%{opacity:1}6%{opacity:.45}}
+.st:hover rect{stroke:var(--acc)}
+@media (prefers-reduced-motion:reduce){.ln,.st{animation:none}}
+</style>
+</head>
+<body>
+<header><nav><b>cucumber-gradle-jenkins-xray</b><a href="#home">Home</a><a href="#about">About</a><a href="https://github.com/reyalejandro/cucumber-gradle-jenkins-xray">Repository</a></nav></header>
+<main>
+
+<section id="home">
+<h1>BDD UI tests that report themselves to Jira Xray</h1>
+<p class="mut">Tsoft automation challenge, May 2023. Cucumber 7 + Selenium 4 built with Gradle, launched by tag from a Jenkins pipeline, results imported into Xray Cloud and the PDF evidence attached in Jira. GitHub Actions CI added in December 2026.</p>
+<p><a href="https://github.com/reyalejandro/cucumber-gradle-jenkins-xray/actions/workflows/ci.yml"><img src="https://github.com/reyalejandro/cucumber-gradle-jenkins-xray/actions/workflows/ci.yml/badge.svg" alt="CI status"></a></p>
+
+<div class="card tbl">
+<svg viewBox="0 0 900 250" role="img" aria-label="Pipeline: Jenkins tag parameter, Gradle runWithCucumber, Cucumber and Selenium in headless Chrome, Cucumber.json and PDF report, Xray Cloud import, Jira attachment">
+  <path class="ln" d="M140 70H180"/><path class="ln" d="M320 70H360"/><path class="ln" d="M500 70H540"/>
+  <path class="ln" d="M610 100V150"/><path class="ln" d="M540 190H500"/><path class="ln" d="M360 190H320"/>
+  <path class="ln dim" d="M250 100V150"/>
+  <g class="st"><rect x="10" y="40" width="130" height="60" rx="8"/><text x="75" y="66">Jenkins</text><text class="s" x="75" y="84">tag parameter</text></g>
+  <g class="st"><rect x="180" y="40" width="140" height="60" rx="8"/><text x="250" y="66">Gradle</text><text class="s" x="250" y="84">runWithCucumber -P tags</text></g>
+  <g class="st"><rect x="360" y="40" width="140" height="60" rx="8"/><text x="430" y="66">Cucumber + Selenium</text><text class="s" x="430" y="84">headless Chrome</text></g>
+  <g class="st"><rect x="540" y="40" width="150" height="60" rx="8"/><text x="615" y="66">Reports</text><text class="s" x="615" y="84">Cucumber.json + PDF</text></g>
+  <g class="st"><rect x="360" y="160" width="140" height="60" rx="8"/><text x="430" y="186">Xray Cloud API</text><text class="s" x="430" y="204">Test Execution created</text></g>
+  <g class="st"><rect x="180" y="160" width="140" height="60" rx="8"/><text x="250" y="186">Jira REST API</text><text class="s" x="250" y="204">PDF attached</text></g>
+  <g class="st"><rect x="540" y="160" width="150" height="60" rx="8"/><text x="615" y="186">authenticate</text><text class="s" x="615" y="204">client id + secret → token</text></g>
+  <text x="760" y="125" style="font:12px system-ui;fill:var(--mut)">2026: GitHub Actions</text>
+  <text x="760" y="141" style="font:12px system-ui;fill:var(--mut)">compiles + runs the</text>
+  <text x="760" y="157" style="font:12px system-ui;fill:var(--mut)">scenarios, keeps the</text>
+  <text x="760" y="173" style="font:12px system-ui;fill:var(--mut)">report as an artifact</text>
+</svg>
+</div>
+
+<h2>Latest CI run (live)</h2>
+<div class="card" id="live"><span class="mut">Loading from the GitHub API…</span></div>
+
+<h2>Last verified result (Dec 1, 2026)</h2>
+<p class="mut">Run <a href="https://github.com/reyalejandro/cucumber-gradle-jenkins-xray/actions/runs/46748439674">#46748439674</a>: the project compiles and Chrome 158 starts; all three scenarios pass step 1 (open the home page) and fail on step 2 because the public site changed since 2023. The CI job for scenarios is <code>continue-on-error</code>, so the badge tracks the build.</p>
+<div class="tbl"><table>
+<tr><th>Xray test</th><th>Scenario</th><th>Result</th><th>Why</th></tr>
+<tr><td>XRAY1-42</td><td>Open "ADN TSOFT", play the first video and close it</td><td class="bad">failed (step 2)</td><td>The first link matched by the XPath returns empty text (Selenium returns "" for hidden elements)</td></tr>
+<tr><td>XRAY1-43</td><td>"SOLUCIONES" → "Business System Teams" → "Development Assessment"</td><td class="bad">failed (step 2)</td><td>The "SOLUCIONES" menu link no longer exists (10 s timeout)</td></tr>
+<tr><td>XRAY1-44</td><td>"EVENTOS" → DevOps webinar → "Volver a Tsoft Inspiración"</td><td class="bad">failed (step 2)</td><td>Same empty-text assertion as XRAY1-42</td></tr>
+</table></div>
+</section>
+
+<section id="about">
+<h2>About</h2>
+<h3>What it is</h3>
+<p>A QA team that keeps its test cases and plans in Jira with Xray wants every automated run recorded there, with evidence, without typing results by hand. Here the scenarios are written in Gherkin and tagged with their Xray issues (<code>@TEST_XRAY1-42</code>, <code>@TESTPLAN_XRAY1-41</code>). Jenkins receives a tag, Gradle runs only the matching scenarios, and a shell step authenticates against Xray Cloud, imports <code>Cucumber.json</code> as a Test Execution of plan XRAY1-41 and attaches the PDF report to that issue through the Jira REST API.</p>
+
+<h3>Architecture</h3>
+<ol>
+<li><b>Feature file</b> (<code>TsoftPage.feature</code>): three scenarios on the public Tsoft site, each tagged with its Xray test and plan.</li>
+<li><b>Page Objects</b> (<code>pages/</code>) on top of <code>SeleniumBase</code> (explicit waits, clicks, text reads); step classes only call pages.</li>
+<li><b>DriverManager</b>: WebDriverManager resolves chromedriver; Chrome runs headless with <code>--no-sandbox</code> and <code>--disable-dev-shm-usage</code>.</li>
+<li><b>Hooks</b>: one browser per scenario and a screenshot after every step; the Extent adapter writes <code>Index.html</code> and <code>reporteQA.pdf</code>.</li>
+<li><b>Gradle task</b> <code>runWithCucumber</code>: takes <code>-P tags=…</code>, always excludes <code>@Ignore</code>, writes <code>results/Cucumber.json</code>.</li>
+<li><b>Jenkinsfile</b>: declarative pipeline with a <code>tag</code> parameter and three stages (checkout, tests, Xray import). Same calls in <code>loadReport.sh</code>.</li>
+<li><b>GitHub Actions</b> (2026): <code>ci.yml</code> compiles with Java 17, runs the scenarios in the runner's Chrome, writes a per-scenario table to the run summary and uploads <code>results/</code>. <code>pages.yml</code> publishes this page. The Xray import does not run in CI because it needs a Jira account.</li>
+</ol>
+
+<h3>Tools</h3>
+<div class="tbl"><table>
+<tr><th>Tool</th><th>What it is</th><th>What it does here</th><th>Why it matters</th></tr>
+<tr><td>Java (17 in CI)</td><td>JVM language</td><td>Steps, pages, hooks, runner</td><td>Typed tests with the Selenium ecosystem</td></tr>
+<tr><td>Gradle (wrapper 8.0; 7.6 in Jenkins)</td><td>Build tool</td><td>Dependencies, compilation, <code>runWithCucumber</code> task</td><td>One command, same version everywhere</td></tr>
+<tr><td>Cucumber 7.11 + Gherkin</td><td>BDD framework and its Given/When/Then language</td><td>Runs the feature file, filters by tag</td><td>Business-readable specs that are also tests</td></tr>
+<tr><td>PicoContainer</td><td>Dependency-injection container</td><td>Cucumber's object factory for steps and hooks</td><td>Share state between step classes</td></tr>
+<tr><td>Selenium WebDriver 4.8</td><td>Browser automation API</td><td>Navigate, wait, click, read text, screenshots</td><td>UI test automation</td></tr>
+<tr><td>WebDriverManager (5.9.3 since 2026)</td><td>Driver resolver</td><td>Downloads the chromedriver matching the installed Chrome</td><td>No hand-managed drivers on agents</td></tr>
+<tr><td>Headless Chrome</td><td>Browser without a window</td><td>Runs the scenarios on servers</td><td>UI tests in CI</td></tr>
+<tr><td>JUnit 4 / JUnit 5</td><td>Test frameworks</td><td>JUnit 4 assertions and runner; Jupiter declared but unused</td><td>Fail the step when values differ</td></tr>
+<tr><td>Extent Reports 5 + Cucumber 7 adapter</td><td>Report generator</td><td>HTML (Spark) and PDF with a screenshot per step</td><td>Audit evidence for each run</td></tr>
+<tr><td>Jenkins</td><td>CI/CD server</td><td>Parameterized pipeline: tag → tests → Xray</td><td>Run a test case or a whole plan from a button</td></tr>
+<tr><td>Xray Cloud REST API v2</td><td>Test management inside Jira</td><td>Authenticates and imports Cucumber results as a Test Execution</td><td>Traceability next to the requirements</td></tr>
+<tr><td>Jira Cloud REST API v3</td><td>Atlassian issue tracker</td><td>Receives the PDF as an attachment</td><td>Evidence stored with the result</td></tr>
+<tr><td>curl, Bash, grep/cut/tr, base64</td><td>HTTP client and shell utilities</td><td>The three API calls, token and issue-key parsing</td><td>Glue between pipeline steps</td></tr>
+<tr><td>JSON</td><td>Data format</td><td><code>info.json</code>, credentials template, <code>Cucumber.json</code></td><td>Exchange between Cucumber, Xray and Jira</td></tr>
+<tr><td>Git + GitHub</td><td>Version control and hosting</td><td>History; Jenkins clones from here</td><td>Code and pipeline versioned together</td></tr>
+<tr><td>GitHub Actions (checkout, setup-java, upload-artifact, Pages actions)</td><td>GitHub's CI</td><td>Build, scenarios, report artifact, this page; actions pinned by SHA</td><td>Verification on every push without a Jenkins server</td></tr>
+<tr><td>Python 3</td><td>Scripting language</td><td>Turns <code>Cucumber.json</code> into the run-summary table</td><td>See results without downloading the artifact</td></tr>
+<tr><td>GitHub Pages</td><td>Static hosting</td><td>Serves this page</td><td>Public documentation</td></tr>
+<tr><td>Mermaid</td><td>Diagrams as text</td><td>Flow diagram in the README</td><td>Docs versioned with code</td></tr>
+</table></div>
+
+<h3>Methodologies and practices</h3>
+<div class="tbl"><table>
+<tr><th>Practice</th><th>How it is applied</th></tr>
+<tr><td>BDD</td><td>Scenarios written first in Gherkin (Spanish, business language); each sentence is a step</td></tr>
+<tr><td>Page Object Model</td><td>One class per screen with its locators; steps never touch Selenium directly</td></tr>
+<tr><td>Requirement → test → plan → execution traceability</td><td>Xray tags plus <code>info.json</code> tie every run to Jira issues</td></tr>
+<tr><td>Pipeline as Code</td><td>Jenkinsfile and Actions workflows live in the repo</td></tr>
+<tr><td>Tag-based selective execution</td><td><code>-P tags=…</code> from Gradle, Jenkins or <code>workflow_dispatch</code>; <code>@Ignore</code> always excluded</td></tr>
+<tr><td>Continuous integration</td><td>Since 2026 every push to <code>main</code> compiles and runs the scenarios</td></tr>
+<tr><td>Automatic evidence (audit trail)</td><td>Screenshot per step, PDF and HTML on every run; kept 14 days as a CI artifact</td></tr>
+<tr><td>Config outside the code</td><td>Credentials in git-ignored files (2023); the README proposes Jenkins credentials or CI secrets</td></tr>
+<tr><td>Least privilege and supply chain</td><td><code>contents: read</code> by default, Pages permissions only in its job, actions pinned by SHA</td></tr>
+</table></div>
+
+<h3>How to run it</h3>
+<p>Requires Java 17 (Gradle 8.0 does not run on Java 21) and Google Chrome.</p>
+<pre>git clone https://github.com/reyalejandro/cucumber-gradle-jenkins-xray.git
+cd cucumber-gradle-jenkins-xray
+./gradlew runWithCucumber -P tags='@TESTPLAN_XRAY1-41'</pre>
+<p>The report lands in <code>results/</code>. The Xray step needs your own Jira + Xray Cloud project: copy <code>cloud_auth.example.json</code> to <code>cloud_auth.json</code>, put a Base64 <code>user:api-token</code> in <code>jira_token.txt</code>, adjust <code>info.json</code> and the Jira URL, then run <code>bash loadReport.sh</code>. Full details, what went wrong and what I would change are in the <a href="https://github.com/reyalejandro/cucumber-gradle-jenkins-xray#readme">README (Spanish)</a>.</p>
+</section>
+</main>
+<script>
+(async () => {
+  const box = document.getElementById('live');
+  const api = 'https://api.github.com/repos/reyalejandro/cucumber-gradle-jenkins-xray/actions';
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const cls = c => c === 'success' ? 'ok' : c === 'failure' ? 'bad' : 'warn';
+  try {
+    const runs = await (await fetch(api + '/workflows/ci.yml/runs?branch=main&per_page=1')).json();
+    const run = runs.workflow_runs && runs.workflow_runs[0];
+    if (!run) throw new Error('no runs');
+    const jobs = (await (await fetch(run.jobs_url)).json()).jobs || [];
+    box.innerHTML = '<p>Run <a href="' + esc(run.html_url) + '">#' + esc(run.run_number) + '</a> on ' +
+      esc(new Date(run.created_at).toUTCString()) + ' — workflow: <span class="' + cls(run.conclusion) + '">' +
+      esc(run.conclusion || run.status) + '</span></p><ul>' +
+      jobs.map(j => '<li><code>' + esc(j.name) + '</code>: <span class="' + cls(j.conclusion) + '">' + esc(j.conclusion || j.status) +
+        '</span>' + (j.name === 'escenarios' ? ' <span class="mut">(allowed to fail: external site)</span>' : '') + '</li>').join('') +
+      '</ul><p class="mut">The per-scenario table and the PDF report are in the run summary and its artifact.</p>';
+  } catch (e) {
+    box.innerHTML = '<span class="mut">Could not reach the GitHub API (rate limit or offline). See the <a href="https://github.com/reyalejandro/cucumber-gradle-jenkins-xray/actions/workflows/ci.yml">Actions tab</a>.</span>';
+  }
+})();
+</script>
+</body>
+</html>
