@@ -4,3 +4,6 @@ results/
 test-output/
 .gradle/
 log.txt
+# Credenciales: nunca en el repo (ver README)
+cloud_auth.json
+jira_token.txt
