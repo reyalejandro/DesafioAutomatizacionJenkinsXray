@@ -24,7 +24,10 @@ concurrency:
 
 jobs:
   compilar:
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-2025] # Windows comprueba el «Inicio rápido» con gradlew.bat
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,7 +39,12 @@ jobs:
           java-version: '17'
           cache: gradle
       - name: Compilar steps, pages y runner
+        if: runner.os == 'Linux'
         run: bash gradlew --no-daemon compileTestJava
+      - name: Compilar con gradlew.bat (mismo -P tags que el README)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\gradlew.bat --no-daemon compileTestJava -P tags=@TESTPLAN_XRAY1-41
 
   escenarios:
     needs: compilar
