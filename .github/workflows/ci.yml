@@ -1,0 +1,82 @@
+# Compila el proyecto de 2023 y corre los escenarios en Chrome headless contra el sitio público de Tsoft.
+# La compilación decide el resultado; los escenarios dependen de un sitio que no controlo y pueden haber
+# cambiado desde 2023, así que su falla queda en el resumen y en el reporte pero no pone el badge en rojo.
+# La importación a Xray/Jira no corre acá: necesita una cuenta de Jira (ver README).
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['site/**', '.github/workflows/pages.yml']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tags:
+        description: 'Expresión de tags de Cucumber (ej.: @TEST_XRAY1-42)'
+        default: '@TESTPLAN_XRAY1-41'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Compilar steps, pages y runner
+        run: bash gradlew --no-daemon compileTestJava
+
+  escenarios:
+    needs: compilar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true # el sitio externo puede haber cambiado; ver «Qué salió mal» en el README
+    env:
+      TAGS: ${{ inputs.tags || '@TESTPLAN_XRAY1-41' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Correr los escenarios (Chrome headless del runner)
+        run: bash gradlew --no-daemon runWithCucumber -P tags="$TAGS"
+      - name: Resumen por escenario
+        if: always()
+        run: |
+          [ -f results/Cucumber.json ] || { echo "Sin results/Cucumber.json" >> "$GITHUB_STEP_SUMMARY"; exit 0; }
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          print("### Escenarios\n\n| Tag Xray | Escenario | Resultado |\n|---|---|---|")
+          for f in json.load(open("results/Cucumber.json")):
+              for e in f.get("elements", []):
+                  if e.get("type") != "scenario":
+                      continue
+                  st = [s["result"]["status"] for s in e.get("steps", [])]
+                  res = "passed" if st and all(x == "passed" for x in st) else next((x for x in st if x != "passed"), "sin pasos")
+                  tag = next((t["name"] for t in e.get("tags", []) if t["name"].startswith("@TEST_")), "")
+                  print(f"| {tag} | {e['name']} | {res} |")
+          PY
+      - name: Guardar reporte (PDF, HTML Spark, Cucumber.json)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reporte-${{ github.run_number }}
+          path: results/
+          if-no-files-found: warn
+          retention-days: 14
