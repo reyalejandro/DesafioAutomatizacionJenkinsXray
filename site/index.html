@@ -73,7 +73,7 @@ svg{width:100%;min-width:640px;height:auto;display:block}
 <div class="card" id="live"><span class="mut">Loading from the GitHub API…</span></div>
 
 <h2>Last verified result (Dec 1, 2026)</h2>
-<p class="mut">Run <a href="https://github.com/reyalejandro/cucumber-gradle-jenkins-xray/actions/runs/46748439674">#46748439674</a>: the project compiles and Chrome 158 starts; all three scenarios pass step 1 (open the home page) and fail on step 2 because the public site changed since 2023. The CI job for scenarios is <code>continue-on-error</code>, so the badge tracks the build.</p>
+<p class="mut">CI run <a href="https://github.com/reyalejandro/cucumber-gradle-jenkins-xray/actions/runs/46750820324">#4</a> (commit <code>d491537</code>): the project compiles on Linux and on Windows (<code>gradlew.bat</code>) and Chrome 158 starts; all three scenarios pass step 1 (open the home page) and fail on step 2 because the public site changed since 2023. The CI job for scenarios is <code>continue-on-error</code>, so the badge tracks the build.</p>
 <div class="tbl"><table>
 <tr><th>Xray test</th><th>Scenario</th><th>Result</th><th>Why</th></tr>
 <tr><td>XRAY1-42</td><td>Open "ADN TSOFT", play the first video and close it</td><td class="bad">failed (step 2)</td><td>The first link matched by the XPath returns empty text (Selenium returns "" for hidden elements)</td></tr>
