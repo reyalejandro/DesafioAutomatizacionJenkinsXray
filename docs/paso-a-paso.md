@@ -170,9 +170,9 @@ Archivo: `.github/workflows/ci.yml`. Se armó en varias vueltas:
 2. Subir WebDriverManager a 5.9.3 para que el runner consiga chromedriver (ver errores).
 3. Marcar `gradlew` como ejecutable en Git (por ejemplo, `git update-index --chmod=+x gradlew`) para que `./gradlew` funcione en Linux.
 4. Matriz `ubuntu-24.04` / `windows-2025`: corre el comando exacto del inicio rápido (`gradlew` y `gradlew.bat`) y guarda el código de salida de Gradle en `GRADLE_EXIT`.
-5. `ci/evidencia.py`: lee `results/Cucumber.json`, compara cada escenario con la tabla `ESPERADO` (hoy, «failed at step 2» en los tres), escribe la tabla en el resumen de la corrida y `results/evidencia-<SO>.json`, y sale con 1 si algo no coincide. Así el verde significa «terminó exactamente como dice el README».
+5. `ci/evidencia.py`: lee `results/Cucumber.json`, compara cada escenario con la tabla `ESPERADO` (hoy, «failed at step 2» en los tres) y el error con la tabla `MOTIVO` (timeout en SOLUCIONES, texto vacío en ADN TSOFT y EVENTOS), escribe la tabla en el resumen de la corrida y `results/evidencia-<SO>.json`, y sale con 1 si algo no coincide. Así el verde significa «terminó exactamente como dice el README».
 
-Además: `permissions: contents: read`, acciones fijadas por SHA, `persist-credentials: false` y `workflow_dispatch` con un input `tags` para correr otro caso a mano.
+Además: `permissions: contents: read`, acciones fijadas por SHA, `gradle-wrapper.jar` validado con `gradle/actions/wrapper-validation` y `distributionSha256Sum` en `gradle-wrapper.properties`, `persist-credentials: false` y `workflow_dispatch` con un input `tags` para correr otro caso a mano.
 
 Cómo se prueba: hacer push a `main` y mirar la corrida.
 ```bash
@@ -188,7 +188,7 @@ Salida esperada: los dos jobs de `escenarios` y `pagina` en verde, y en el resum
   JIRA_URL=https://tu-sitio.atlassian.net bash loadReport.sh
   ```
   Salida esperada con una cuenta real: `PDF adjuntado a <clave>`.
-- `ci/prueba-loadReport.sh` lo prueba con un `curl` falso que responde como Xray: el PDF tiene que ir a la clave devuelta aunque sea de otro proyecto (`PROJ-7`), ninguna llamada puede usar `-k` y, si Xray no devuelve clave, el script tiene que cortar sin llamar a Jira.
+- `ci/prueba-loadReport.sh` lo prueba con un `curl` falso que responde como Xray: el PDF tiene que ir a la clave devuelta aunque sea de otro proyecto (`PROJ-7`), ninguna llamada puede usar `-k`, los tokens tienen que ir por stdin (`curl -H @-`) y no como argumentos y, si Xray no devuelve clave, el script tiene que cortar sin llamar a Jira.
   ```bash
   bash ci/prueba-loadReport.sh
   ```

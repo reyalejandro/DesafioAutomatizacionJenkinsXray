@@ -5,7 +5,7 @@
 
 > **English summary.** Test automation challenge I delivered at Tsoft in May 2023: UI tests written in Gherkin (Cucumber 7) on top of Selenium 4 with the Page Object pattern, built with Gradle, launched from a parameterized Jenkins pipeline by tag in headless Chrome, with the results imported into Jira Xray Cloud through its REST API and the PDF evidence report attached to the Test Execution through the Jira REST API. I later added a GitHub Actions workflow that compiles the project and runs the quick start on Linux and Windows against the public site; the site changed since 2023, so the scenarios now fail on step 2, and the CI checks that every scenario ends exactly as documented below and publishes that evidence on the project page. Project page (English): https://reyalejandro.github.io/cucumber-gradle-jenkins-xray/
 
-Desafío de automatización de Tsoft (mayo de 2023). Los commits de 2023 conservan su código, con una excepción: Más tarde reescribí ese historial para sacar las credenciales, así que ahí faltan `cloud_auth.json` y `jira_token.txt`, falta una cookie `atlassian.xsrf.token` que iba en el `curl` a Jira y la URL de mi sitio de Jira quedó como `tu-sitio.atlassian.net` (ver «Qué salió mal»). Lo que agregué después (CI, página, este README y una versión de dependencia) va en commits nuevos y está marcado.
+Desafío de automatización de Tsoft (mayo de 2023). Los commits de 2023 conservan su código, con una excepción: más tarde reescribí ese historial para sacar las credenciales, así que ahí faltan `cloud_auth.json` y `jira_token.txt`, falta una cookie `atlassian.xsrf.token` que iba en el `curl` a Jira y la URL de mi sitio de Jira quedó como `tu-sitio.atlassian.net` (ver «Qué salió mal»). Lo que agregué después (CI, página, este README y una versión de dependencia) va en commits nuevos y está marcado.
 
 ## Qué resuelve
 
@@ -46,8 +46,9 @@ Para reconstruir el proyecto de 0 a 100 (requisitos, orden de cada archivo, coma
    - importa `Cucumber.json` junto con [`info.json`](info.json) (proyecto `XRAY1`, plan `XRAY1-41`) y Xray crea la Test Execution;
    - lee la clave del issue creado y adjunta el PDF con la API REST de Jira (`/rest/api/3/issue/{clave}/attachments`).
 8. **CI en GitHub Actions** (agregado después, [`.github/workflows/ci.yml`](.github/workflows/ci.yml)): el job `escenarios` corre el comando del inicio rápido con Java 17 en Linux (`gradlew`) y en Windows (`gradlew.bat`) con el Chrome del runner, guarda `results/` (PDF, HTML, JSON y capturas) como artefacto y:
-   - [`ci/evidencia.py`](ci/evidencia.py) lee `results/Cucumber.json`, compara cada escenario con lo documentado en «Qué salió mal» (tabla `ESPERADO`), escribe la tabla en el resumen de la corrida y `evidencia-<SO>.json`, y pone el CI en rojo si algo no coincide (por ejemplo, si el sitio vuelve a cambiar o si un escenario empieza a pasar);
-   - [`ci/prueba-loadReport.sh`](ci/prueba-loadReport.sh) corre `loadReport.sh` con un `curl` falso que responde como Xray: comprueba que el PDF vaya al issue que devuelve Xray aunque sea de otro proyecto, que corte si Xray no devuelve clave y que ninguna llamada use `-k`.
+   - [`ci/evidencia.py`](ci/evidencia.py) lee `results/Cucumber.json`, compara cada escenario con lo documentado en «Qué salió mal» (paso en `ESPERADO` y motivo de la falla en `MOTIVO`), escribe la tabla en el resumen de la corrida y `evidencia-<SO>.json`, y pone el CI en rojo si algo no coincide (por ejemplo, si el sitio vuelve a cambiar o si un escenario empieza a pasar);
+   - [`ci/prueba-loadReport.sh`](ci/prueba-loadReport.sh) corre `loadReport.sh` con un `curl` falso que responde como Xray: comprueba que el PDF vaya al issue que devuelve Xray aunque sea de otro proyecto, que corte si Xray no devuelve clave, que ninguna llamada use `-k` y que los tokens vayan por stdin y no como argumentos de `curl`;
+   - [`ci/prueba-evidencia.py`](ci/prueba-evidencia.py) corre `evidencia.py` con un `Cucumber.json` armado a mano: si un escenario falla en el paso 2 por otro motivo, tiene que salir 1, y la evidencia publicada no lleva fechas.
 
    En `main`, el job `pagina` publica `site/` en GitHub Pages junto con los `evidencia-*.json` de esa misma corrida. La importación a Xray no corre en CI porque necesita una cuenta de Jira.
 
@@ -71,6 +72,7 @@ Para reconstruir el proyecto de 0 a 100 (requisitos, orden de cada archivo, coma
 | `.github/workflows/ci.yml` | CI: inicio rápido en Linux y Windows, comparación con el README, prueba de `loadReport.sh`, página |
 | `ci/evidencia.py` | Compara cada escenario con lo documentado y escribe la evidencia para el resumen y la página |
 | `ci/prueba-loadReport.sh` | Prueba `loadReport.sh` con un `curl` falso, sin cuenta de Jira |
+| `ci/prueba-evidencia.py` | Prueba `evidencia.py` con un `Cucumber.json` armado a mano |
 | `site/index.html` | Página del proyecto en inglés (GitHub Pages) |
 | `docs/paso-a-paso.md` | Cómo armar el proyecto de 0 a 100, paso por paso |
 

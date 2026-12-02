@@ -4,15 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cucumber Gradle Jenkins Xray</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230969da'/%3E%3Cpath d='M4 8.5l3 3 5-6' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <meta name="description" content="BDD UI tests (Cucumber 7 + Selenium 4 + Gradle) run by tag from Jenkins and imported into Jira Xray Cloud with PDF evidence. Tsoft challenge, May 2023; CI added later.">
 <style>
 :root{--bg:#f7f8fa;--fg:#1b1f24;--mut:#57606a;--card:#fff;--line:#d0d7de;--acc:#0969da;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700}
 @media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--mut:#8b949e;--card:#161b22;--line:#30363d;--acc:#58a6ff;--ok:#3fb950;--bad:#f85149;--warn:#d29922}}
 *{box-sizing:border-box}
+html{scroll-padding-top:4.5rem}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);z-index:1}
 nav{max-width:960px;margin:auto;padding:10px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-nav b{margin-right:auto}
+nav{flex-wrap:nowrap}
+nav b{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 a{color:var(--acc)}
 main{max-width:960px;margin:auto;padding:0 16px 48px}
 section{padding-top:28px}
@@ -47,7 +50,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:
 </style>
 </head>
 <body>
-<header><nav><b>cucumber-gradle-jenkins-xray</b><a href="#home">Home</a><a href="#about">About</a><a href="https://github.com/reyalejandro/cucumber-gradle-jenkins-xray">Repository</a></nav></header>
+<header><nav><b>cucumber-gradle-jenkins-xray</b><a href="#home">Home</a><a href="#about">About</a><a href="https://github.com/reyalejandro/cucumber-gradle-jenkins-xray">GitHub</a></nav></header>
 <main>
 
 <section id="home">
@@ -104,7 +107,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:
 <li><b>Hooks</b>: one browser per scenario and a screenshot after every step; the Extent adapter writes <code>Index.html</code> and <code>reporteQA.pdf</code>.</li>
 <li><b>Gradle task</b> <code>runWithCucumber</code>: takes <code>-P tags=…</code>, always excludes <code>@Ignore</code>, writes <code>results/Cucumber.json</code>.</li>
 <li><b>Jenkinsfile</b>: declarative pipeline with a <code>tag</code> parameter and three stages (checkout, tests, Xray import). Same calls in <code>loadReport.sh</code>.</li>
-<li><b>GitHub Actions</b> (added later): <code>ci.yml</code> runs the quick start with Java 17 on Linux (<code>gradlew</code>) and Windows (<code>gradlew.bat</code>) in the runner's Chrome, checks each scenario against the README with <code>ci/evidencia.py</code>, tests <code>loadReport.sh</code> against a fake <code>curl</code> (<code>ci/prueba-loadReport.sh</code>) and uploads <code>results/</code>. On <code>main</code> its <code>pagina</code> job publishes this page with that run's evidence. The Xray import does not run in CI because it needs a Jira account.</li>
+<li><b>GitHub Actions</b> (added later): <code>ci.yml</code> runs the quick start with Java 17 on Linux (<code>gradlew</code>) and Windows (<code>gradlew.bat</code>) in the runner's Chrome, checks each scenario against the README with <code>ci/evidencia.py</code>, tests <code>loadReport.sh</code> against a fake <code>curl</code> (<code>ci/prueba-loadReport.sh</code>) and <code>evidencia.py</code> against a hand-made <code>Cucumber.json</code> (<code>ci/prueba-evidencia.py</code>) and uploads <code>results/</code>. On <code>main</code> its <code>pagina</code> job publishes this page with that run's evidence. The Xray import does not run in CI because it needs a Jira account.</li>
 </ol>
 
 <h3>Tools</h3>
@@ -188,7 +191,8 @@ cd cucumber-gradle-jenkins-xray
     for (const c of ['Xray test', 'Scenario', 'Result', 'Documented', 'First error line']) h.appendChild(el('th', c));
     for (const s of ev.scenarios) {
       const tr = t.appendChild(el('tr'));
-      tr.append(el('td', s.tag), el('td', s.scenario), el('td', s.result, s.result === 'passed' ? 'ok' : 'bad'), el('td', s.expected));
+      const sc = el('td', s.scenario); sc.lang = 'es';
+      tr.append(el('td', s.tag), sc, el('td', s.result, s.result === 'passed' ? 'ok' : 'bad'), el('td', s.expected));
       tr.appendChild(el('td')).appendChild(el('code', s.error));
     }
   }

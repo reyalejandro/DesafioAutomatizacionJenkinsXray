@@ -8,15 +8,21 @@ Uso: GRADLE_EXIT=<código> python3 ci/evidencia.py
 import json
 import os
 import sys
-from datetime import datetime, timezone
 
 # Lo que dice el README en «Qué salió mal»: el sitio de Tsoft cambió desde 2023 y los tres
-# escenarios abren la home (paso 1) y fallan en el paso 2. Si eso cambia, el CI se pone rojo
-# hasta actualizar el README, la página y esta tabla.
+# escenarios abren la home (paso 1) y fallan en el paso 2: SOLUCIONES por timeout y ADN TSOFT y
+# EVENTOS porque el link se lee vacío. Si cambia el paso o el motivo, el CI se pone rojo hasta
+# actualizar el README, la página y estas tablas.
 ESPERADO = {
     "@TEST_XRAY1-42": "failed at step 2",
     "@TEST_XRAY1-43": "failed at step 2",
     "@TEST_XRAY1-44": "failed at step 2",
+}
+MOTIVO = {  # fragmento de la primera línea del error
+    "@TEST_XRAY1-42": "expected:<[]> but was:<[ADN TSOFT]>",
+    "@TEST_XRAY1-43": "TimeoutException: Expected condition failed: waiting for presence of element "
+                      "located by: By.xpath: //a[text()='SOLUCIONES']",
+    "@TEST_XRAY1-44": "expected:<[]> but was:<[EVENTOS]>",
 }
 
 env = os.environ.get
@@ -44,6 +50,8 @@ if not scenarios:
     problems.append("results/Cucumber.json missing or empty (build failed or no scenario matched the tags)")
 problems += [f"{s['tag']}: got '{s['result']}', README documents '{s['expected']}'"
              for s in scenarios if s["result"] != s["expected"]]
+problems += [f"{s['tag']}: error '{s['error']}' lacks the documented reason '{MOTIVO[s['tag']]}'"
+             for s in scenarios if s["tag"] in MOTIVO and MOTIVO[s["tag"]] not in s["error"]]
 if scenarios and (gradle_exit == 0) != all(s["result"] == "passed" for s in scenarios):
     problems.append(f"Gradle exit code {gradle_exit} does not match the scenario results")
 
@@ -53,7 +61,6 @@ evidence = {
     "run_number": env("GITHUB_RUN_NUMBER", ""),
     "run_url": f"{env('GITHUB_SERVER_URL', '')}/{env('GITHUB_REPOSITORY', '')}/actions/runs/{env('GITHUB_RUN_ID', '')}",
     "commit": env("GITHUB_SHA", "")[:7],
-    "date": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
     "tags": env("TAGS", ""),
     "gradle_exit": gradle_exit,
     "passed": sum(s["result"] == "passed" for s in scenarios),
