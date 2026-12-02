@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Prueba loadReport.sh sin cuenta de Jira: un curl falso responde como Xray y anota cada llamada.
+# 1) Xray devuelve la clave de un proyecto que no es XRAY1: el PDF tiene que ir a /issue/PROJ-7/attachments.
+# Además, ninguna llamada puede desactivar la verificación TLS (-k/--insecure).
+# 2) Xray devuelve un error sin clave: el script tiene que cortar sin llamar a Jira.
+set -euo pipefail
+raiz=$(cd "$(dirname "$0")/.." && pwd)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/bin" "$tmp/results"
+cat > "$tmp/bin/curl" <<'FALSO'
+#!/usr/bin/env bash
+echo "$*" >> "$CURL_LOG"
+case "$*" in
+  *authenticate*) echo '"token-falso"' ;;
+  *import*) cat "$RESPUESTA_IMPORT" ;;
+esac
+FALSO
+chmod +x "$tmp/bin/curl"
+cd "$tmp"
+echo '{}' > cloud_auth.json; echo 'dXN1YXJpbzp0b2tlbg==' > jira_token.txt; echo '{}' > info.json
+
+echo '{"id":"10500","key":"PROJ-7","self":"https://x/rest/api/2/issue/10500"}' > import.json
+CURL_LOG=$tmp/log1 RESPUESTA_IMPORT=$tmp/import.json PATH="$tmp/bin:$PATH" bash "$raiz/loadReport.sh"
+grep -q '/rest/api/3/issue/PROJ-7/attachments' "$tmp/log1" || { echo "FALLA: el PDF no fue a PROJ-7"; cat "$tmp/log1"; exit 1; }
+! grep -qE -- '(^| )(-k|--insecure)( |$)' "$tmp/log1" || { echo "FALLA: curl sin verificar TLS"; exit 1; }
+
+echo '{"error":"Error retrieving Project from Jira"}' > import.json
+if CURL_LOG=$tmp/log2 RESPUESTA_IMPORT=$tmp/import.json PATH="$tmp/bin:$PATH" bash "$raiz/loadReport.sh"; then
+  echo "FALLA: siguió sin clave de issue"; exit 1
+fi
+! grep -q attachments "$tmp/log2" || { echo "FALLA: llamó a Jira sin clave"; cat "$tmp/log2"; exit 1; }
+echo "loadReport.sh: OK"
