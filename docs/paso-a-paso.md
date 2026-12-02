@@ -201,9 +201,10 @@ Salida esperada: los dos jobs de `escenarios` y `pagina` en verde, y en el resum
 - En GitHub: Settings → Pages → Source: **GitHub Actions**.
 - Cómo se prueba:
   ```bash
-  curl -sI https://reyalejandro.github.io/cucumber-gradle-jenkins-xray/ | head -1
+  curl -s -o /dev/null -w '%{http_code}
+' https://reyalejandro.github.io/cucumber-gradle-jenkins-xray/
   ```
-  Salida esperada: `HTTP/2 200`.
+  Salida esperada: `200`.
 
 ---
 
