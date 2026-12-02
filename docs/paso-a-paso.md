@@ -155,7 +155,7 @@ Archivo: `Jenkinsfile` (declarativo).
 - Para usarlo:
   ```bash
   cp cloud_auth.example.json cloud_auth.json          # completar client_id y client_secret
-  echo -n 'usuario@dominio:token-de-api' | base64 > jira_token.txt
+  read -rsp 'usuario@dominio:token-de-api: ' cred; printf '%s' "$cred" | base64 | tr -d '\n' > jira_token.txt; unset cred
   ```
 
 ### Paso 14. README
@@ -171,9 +171,9 @@ Archivo: `.github/workflows/ci.yml`. Se armó en varias vueltas:
 3. Marcar `gradlew` como ejecutable en Git (por ejemplo, `git update-index --chmod=+x gradlew`) para que `./gradlew` funcione en Linux.
 4. Matriz `ubuntu-24.04` / `windows-2025`: corre el comando exacto del inicio rápido (`gradlew` y `gradlew.bat`) y guarda el código de salida de Gradle en `GRADLE_EXIT`.
 5. `ci/evidencia.py`: lee `results/Cucumber.json`, compara cada escenario con la tabla `ESPERADO` (hoy, «failed at step 2» en los tres) y el error con la tabla `MOTIVO` (timeout en SOLUCIONES, texto vacío en ADN TSOFT y EVENTOS), escribe la tabla en el resumen de la corrida y `results/evidencia-<SO>.json`, y sale con 1 si algo no coincide.
-6. Separar lo propio del sitio en vivo, para que un cambio en el sitio de un tercero no ponga `main` en rojo: el job `pruebas` (matriz Linux/Windows) compila con `gradlew compileTestJava` / `gradlew.bat compileTestJava` y corre las pruebas de `ci/`, y decide el verde o el rojo; el job `sitio-en-vivo` (pasos 4 y 5, con `continue-on-error`) es una observación: si los escenarios no terminan como dice el README, ese job falla, la corrida sigue verde y la página lo muestra.
+6. Separar lo propio del sitio en vivo, para que un cambio en el sitio de un tercero no ponga `main` en rojo: el job `pruebas` (matriz Linux/Windows) compila con `gradlew compileTestJava` / `gradlew.bat compileTestJava` y corre las pruebas de `ci/` en Linux, y decide el verde o el rojo; el job `sitio-en-vivo` (pasos 4 y 5, con `continue-on-error`) es una observación: si los escenarios no terminan como dice el README, ese job falla, la corrida sigue verde y la página lo muestra.
 
-Además: `permissions: contents: read`, acciones fijadas por SHA, `gradle-wrapper.jar` validado con `gradle/actions/wrapper-validation` y `distributionSha256Sum` en `gradle-wrapper.properties`, `persist-credentials: false` y `workflow_dispatch` con un input `tags` para correr otro caso a mano.
+Además: `permissions: contents: read`, acciones fijadas por SHA, `gradle-wrapper.jar` validado con `gradle/actions/wrapper-validation` y `distributionSha256Sum` en `gradle-wrapper.properties`, `persist-credentials: false`, `concurrency` que cancela corridas viejas sólo en pull requests (en `main` no corta un deploy de Pages), `paths-ignore` para cambios sólo de `.md` y `workflow_dispatch` con un input `tags` para correr otro caso a mano.
 
 Cómo se prueba: hacer push a `main` y mirar la corrida.
 ```bash

@@ -3,9 +3,9 @@
 [![CI](https://github.com/reyalejandro/cucumber-gradle-jenkins-xray/actions/workflows/ci.yml/badge.svg)](https://github.com/reyalejandro/cucumber-gradle-jenkins-xray/actions/workflows/ci.yml)
 [![Página](https://img.shields.io/badge/página-GitHub%20Pages-blue)](https://reyalejandro.github.io/cucumber-gradle-jenkins-xray/)
 
-> **English summary.** Tsoft test automation challenge: UI tests written in Gherkin (Cucumber 7) on top of Selenium 4 with the Page Object pattern, built with Gradle, launched from a parameterized Jenkins pipeline by tag in headless Chrome, with the results imported into Jira Xray Cloud through its REST API and the PDF evidence report attached to the Test Execution through the Jira REST API. I later added a GitHub Actions workflow that compiles the project and runs its own tests on Linux and Windows. A separate job runs the quick start against the public site, which has changed since the original code, so the scenarios now fail on step 2; that job checks every scenario against what is documented below and publishes the result on the project page as an observation, without turning `main` red. Project page (English): https://reyalejandro.github.io/cucumber-gradle-jenkins-xray/
+> **English summary.** Tsoft test automation challenge: UI tests written in Gherkin (Cucumber 7) on top of Selenium 4 with the Page Object pattern, built with Gradle, launched from a parameterized Jenkins pipeline by tag in headless Chrome, with the results imported into Jira Xray Cloud through its REST API and the PDF evidence report attached to the Test Execution through the Jira REST API. I later added a GitHub Actions workflow that compiles the project on Linux and Windows and runs its own tests on Linux. A separate job runs the quick start against the public site, which has changed since the original code, so the scenarios now fail on step 2; that job checks every scenario against what is documented below and publishes the result on the project page as an observation, without turning `main` red. Project page (English): https://reyalejandro.github.io/cucumber-gradle-jenkins-xray/
 
-Desafío de automatización de Tsoft. Los commits originales conservan su código, con una excepción: más tarde reescribí ese historial para sacar las credenciales, así que ahí faltan `cloud_auth.json` y `jira_token.txt`, falta una cookie `atlassian.xsrf.token` que iba en el `curl` a Jira y la URL de mi sitio de Jira quedó como `tu-sitio.atlassian.net` (ver «Qué salió mal»). Lo que agregué después (CI, página, este README y una versión de dependencia) va en commits nuevos y está marcado.
+Desafío de automatización de Tsoft. Los commits originales conservan su código, con una excepción: más tarde reescribí ese historial para sacar las credenciales, así que ahí faltan `cloud_auth.json` y `jira_token.txt`, falta una cookie `atlassian.xsrf.token` que iba en el `curl` a Jira y la URL de mi sitio de Jira quedó como `tu-sitio.atlassian.net` (ver «Qué salió mal»). Eso no las vuelve secretas: los commits viejos siguen accesibles por SHA en GitHub, así que esas credenciales se dan por expuestas y avisé a Tsoft para que las rote. Lo que agregué después (CI, página, este README y una versión de dependencia) va en commits nuevos y está marcado.
 
 ## Qué resuelve
 
@@ -70,7 +70,7 @@ Para reconstruir el proyecto de 0 a 100 (requisitos, orden de cada archivo, coma
 | `loadReport.sh` | Importa `Cucumber.json` a Xray y adjunta el PDF en Jira |
 | `info.json` | Datos de la Test Execution que crea Xray: proyecto, resumen y plan |
 | `cloud_auth.example.json` | Plantilla de las credenciales de la API de Xray |
-| `.github/workflows/ci.yml` | CI: job `pruebas` (compila en Linux y Windows y corre las pruebas de `ci/`), job `sitio-en-vivo` (inicio rápido contra el sitio y comparación con el README, como observación) y job `pagina` |
+| `.github/workflows/ci.yml` | CI: job `pruebas` (compila en Linux y Windows y corre las pruebas de `ci/` en Linux), job `sitio-en-vivo` (inicio rápido contra el sitio y comparación con el README, como observación) y job `pagina` |
 | `ci/evidencia.py` | Compara cada escenario con lo documentado y escribe la evidencia para el resumen y la página |
 | `ci/prueba-loadReport.sh` | Prueba `loadReport.sh` con un `curl` falso, sin cuenta de Jira |
 | `ci/prueba-evidencia.py` | Prueba `evidencia.py` con un `Cucumber.json` armado a mano |
@@ -89,7 +89,7 @@ Requisitos: **Java 17** (el wrapper usa Gradle 8.0, que no corre con Java 21) y 
 .\gradlew.bat runWithCucumber -P tags=@TESTPLAN_XRAY1-41      # Windows: PowerShell o cmd
 ```
 
-En `cmd` no van comillas simples (se pasarían literales a Gradle); sin comillas funciona en las dos consolas de Windows. El job `sitio-en-vivo` del CI corre estos dos comandos en cada push.
+En `cmd` no van comillas simples (se pasarían literales a Gradle); sin comillas funciona en las dos consolas de Windows. El job `sitio-en-vivo` del CI corre estos dos comandos en cada push que no cambia sólo `.md`.
 
 Deja el reporte en `results/` (`reporteQA.pdf`, `Index.html`, `Cucumber.json`). Hoy termina con `BUILD FAILED` (código 1): los tres escenarios abren la home y fallan en el segundo paso porque el sitio de Tsoft cambió desde el código original (ver «Qué salió mal»); la ejecución, las capturas y el PDF se generan igual, y el job `sitio-en-vivo` compara el resultado con ese estado y lo muestra en la página. Para sólo compilar: `./gradlew compileTestJava` (en Windows, `.\gradlew.bat compileTestJava`).
 
@@ -97,7 +97,7 @@ Para la parte de Xray hace falta un proyecto de Jira con Xray Cloud y sus creden
 
 ```bash
 cp cloud_auth.example.json cloud_auth.json             # client_id y client_secret de la API de Xray
-echo -n 'usuario@dominio:token-de-api' | base64 > jira_token.txt
+read -rsp 'usuario@dominio:token-de-api: ' cred; printf '%s' "$cred" | base64 | tr -d '\n' > jira_token.txt; unset cred
 # en info.json: fields.project.key y fields.project.id (el id numérico del proyecto en Jira) y xrayFields.testPlanKey
 JIRA_URL=https://tu-sitio.atlassian.net bash loadReport.sh
 ```
@@ -132,7 +132,7 @@ Los dos archivos de credenciales están en el `.gitignore` hoy (en el código or
 | Bash, `jq`, `tr`, `base64` | Shell y utilidades de texto y JSON | `loadReport.sh` (que también usa el stage de Jenkins): token, clave del issue con `jq`, cabecera Basic | Pegar pasos del pipeline |
 | JSON | Formato de datos | `info.json`, `cloud_auth.example.json` y el resultado `Cucumber.json` | Intercambio entre Cucumber, Xray y Jira |
 | Git y GitHub | Control de versiones y hosting | Historial del proyecto; Jenkins clona desde acá | Versionar código y pipeline juntos |
-| GitHub Actions | CI de GitHub | `ci.yml` compila y corre las pruebas propias en Linux y Windows; aparte, corre el inicio rápido contra el sitio en vivo, compara el resultado con este README, guarda el reporte y publica la página con la evidencia | Verificar el proyecto en cada push sin un Jenkins propio |
+| GitHub Actions | CI de GitHub | `ci.yml` compila en Linux y Windows y corre las pruebas propias en Linux; aparte, corre el inicio rápido contra el sitio en vivo, compara el resultado con este README, guarda el reporte y publica la página con la evidencia | Verificar el proyecto en cada push sin un Jenkins propio |
 | `actions/checkout`, `setup-java`, `upload-artifact`, `download-artifact`, `upload-pages-artifact`, `deploy-pages` | Acciones oficiales de GitHub | Clonar, instalar Java, guardar `results/` y la evidencia, sumarla a `site/` y publicarla | Pasos estándar del workflow, fijados por SHA |
 | Eclipse Temurin 17 | Distribución libre del JDK (Adoptium) | Es el Java que instala `setup-java` (`distribution: temurin`) | JDK reproducible en CI |
 | Caché de Gradle de `setup-java` (`cache: gradle`) | Caché de dependencias de GitHub Actions | Guarda `~/.gradle` entre corridas, con clave según los archivos de Gradle | Corridas más rápidas y menos descargas de Maven Central |
@@ -152,7 +152,7 @@ Los dos archivos de credenciales están en el `.gitignore` hoy (en el código or
 | Trazabilidad caso → plan → ejecución | Los tags `@TEST_XRAY1-42`, `-43` y `-44`, el tag `@TESTPLAN_XRAY1-41` y el `info.json` (`testPlanKey`) atan cada corrida a issues de Xray. El enlace con un requisito no está en el repo: se haría en Jira, ligando cada Test a su historia |
 | Pipeline as Code | El `Jenkinsfile` y los workflows de Actions están versionados con el código |
 | Ejecución selectiva por tags | `-P tags=...` desde Gradle, Jenkins o `workflow_dispatch` corre un caso o un plan; `@Ignore` se excluye siempre |
-| Integración continua | Hoy, cada push a `main`, cada pull request y cada ejecución manual compilan y corren las pruebas propias en Linux y Windows (eso decide el verde o el rojo) y, aparte, corren el inicio rápido contra el sitio en vivo y comparan el resultado con este README como observación |
+| Integración continua | Hoy, cada push a `main` y cada pull request (salvo los que sólo cambian `.md`) y cada ejecución manual compilan en Linux y Windows y corren las pruebas propias en Linux (eso decide el verde o el rojo) y, aparte, corren el inicio rápido contra el sitio en vivo y comparan el resultado con este README como observación |
 | Evidencia automática (audit trail) | Captura por paso, PDF y HTML generados en cada corrida; en CI quedan como artefacto 14 días |
 | Configuración fuera del código | En el código original los scripts leían las credenciales de `cloud_auth.json` y `jira_token.txt` en vez de tenerlas escritas en el código, pero esos archivos estaban versionados. Hoy están en el `.gitignore` y el repo trae `cloud_auth.example.json`; la mejora propuesta es credenciales de Jenkins o secretos del CI |
 | Mínimo privilegio y cadena de suministro | Workflows con `permissions: contents: read` (Pages pide `pages: write` sólo en su job) y acciones fijadas por SHA |
@@ -160,14 +160,14 @@ Los dos archivos de credenciales están en el `.gitignore` hoy (en el código or
 
 ## Qué salió mal y cómo lo resolví
 
-- **Credenciales en el repo (código original):** `cloud_auth.json` (client id y secret de la API de Xray) y `jira_token.txt` (usuario y token de Jira en Base64) estaban versionados desde el primer commit, y el `curl` a Jira llevaba una cookie `atlassian.xsrf.token`. Más tarde reescribí todo el historial con `git filter-branch`: saqué esos archivos y la cookie de cada commit y cambié la URL de mi sitio de Jira por `tu-sitio.atlassian.net`. Por eso los commits originales ya no son idénticos a lo entregado. Después dejé `cloud_auth.example.json` y agregué los archivos reales al `.gitignore`.
+- **Credenciales en el repo (código original):** `cloud_auth.json` (client id y secret de la API de Xray) y `jira_token.txt` (usuario y token de Jira en Base64) estaban versionados desde el primer commit, y el `curl` a Jira llevaba una cookie `atlassian.xsrf.token`. Más tarde reescribí todo el historial con `git filter-branch`: saqué esos archivos y la cookie de cada commit y cambié la URL de mi sitio de Jira por `tu-sitio.atlassian.net`. Reescribir el historial no vuelve secreto lo que ya se publicó: los commits viejos siguen accesibles por SHA en GitHub, así que esas credenciales se dan por expuestas y avisé a Tsoft para que las rote. Por eso los commits originales ya no son idénticos a lo entregado. Después dejé `cloud_auth.example.json` y agregué los archivos reales al `.gitignore`.
 - **Primera corrida en Actions:** Gradle dijo `Could not find` para todas las dependencias de Maven Central (WebDriverManager, JUnit, Cucumber). Era un problema pasajero del repositorio: la misma corrida, relanzada sin cambios, compiló bien.
 - **Chromedriver viejo:** con WebDriverManager 5.3.2 los tres escenarios fallaban al abrir el navegador con `This version of ChromeDriver only supports Chrome version 114`: esa versión no conoce los endpoints de *Chrome for Testing*, donde se publican los drivers desde Chrome 115, y el runner trae Chrome 158. Lo subí a 5.9.3 en un commit aparte y ahora levanta ChromeDriver 158.
 - **El sitio cambió:** con el navegador andando, los tres escenarios pasan el primer paso (abrir la home) y fallan en el segundo:
   - `SOLUCIONES` ya no está en el menú: timeout esperando `//a[text()='SOLUCIONES']`;
   - `ADN TSOFT` y `EVENTOS` siguen en el HTML, pero el primer `<a>` que encuentra el XPath devuelve texto vacío (`getText()` de Selenium devuelve `""` en elementos no visibles; probablemente sea la copia del menú móvil), así que la aserción falla.
   
-  No reescribí las pruebas originales para un sitio que no controlo (el escenario de webinars ya no tiene página a la que ir). Primero el job `escenarios` tenía `continue-on-error`, así que el badge quedaba verde aunque Gradle saliera con 1 y no se veía qué pasaba. Después `ci/evidencia.py` comparó cada escenario con este estado documentado y ponía el CI en rojo si algo cambiaba, pero así `main` quedaba en rojo por un cambio en un sitio de un tercero. Ahora están separados: el job `pruebas` (compilar en Linux y Windows, probar `loadReport.sh` y `evidencia.py`) decide el verde o el rojo, y el job `sitio-en-vivo` corre los escenarios contra el sitio y compara con lo documentado como observación: si no coincide, ese job falla y la página dice «Does not match the README», sin poner `main` en rojo. El resultado real y el código de salida de Gradle quedan en el resumen de la corrida y en la página.
+  No reescribí las pruebas originales para un sitio que no controlo (el escenario de webinars ya no tiene página a la que ir). Primero el job `escenarios` tenía `continue-on-error`, así que el badge quedaba verde aunque Gradle saliera con 1 y no se veía qué pasaba. Después `ci/evidencia.py` comparó cada escenario con este estado documentado y ponía el CI en rojo si algo cambiaba, pero así `main` quedaba en rojo por un cambio en un sitio de un tercero. Ahora están separados: el job `pruebas` (compilar en Linux y Windows, probar `loadReport.sh` y `evidencia.py` en Linux) decide el verde o el rojo, y el job `sitio-en-vivo` corre los escenarios contra el sitio y compara con lo documentado como observación: si no coincide, ese job falla y la página dice «Does not match the README», sin poner `main` en rojo. El resultado real y el código de salida de Gradle quedan en el resumen de la corrida y en la página.
 - **`Hooks.closeDriver` sin control de nulos:** cuando Chrome no arrancaba, el `@After` tiraba `NullPointerException` además del error real. Lo dejo anotado abajo.
 - **`gradlew` sin permiso de ejecución:** venía de Windows con modo 644; después le marqué el bit ejecutable en Git para que `./gradlew` funcione en Linux y macOS.
 
@@ -177,13 +177,17 @@ Los dos archivos de credenciales están en el `.gitignore` hoy (en el código or
    ```groovy
    withCredentials([usernamePassword(credentialsId: 'xray-api', usernameVariable: 'XRAY_ID', passwordVariable: 'XRAY_SECRET'),
                     string(credentialsId: 'jira-basic', variable: 'JIRA_BASIC')]) {
-     sh '''
-       token=$(curl -sf https://xray.cloud.getxray.app/api/v2/authenticate -H 'Content-Type: application/json' \
-         -d "{\\"client_id\\":\\"$XRAY_ID\\",\\"client_secret\\":\\"$XRAY_SECRET\\"}" | tr -d '"')
-       clave=$(curl -sf https://xray.cloud.getxray.app/api/v2/import/execution/cucumber/multipart \
-         -H "Authorization: Bearer $token" -F info=@info.json -F results=@results/Cucumber.json | jq -r .key)
-       curl -sf -X POST "https://tu-sitio.atlassian.net/rest/api/3/issue/$clave/attachments" \
-         -H 'X-Atlassian-Token: no-check' -H "Authorization: Basic $JIRA_BASIC" -F file=@results/reporteQA.pdf
+     // Como loadReport.sh: secretos por stdin (no en los argumentos de curl), JSON armado por jq, jq -e y JIRA_URL del entorno
+     sh '''#!/bin/bash
+       set -euo pipefail
+       token=$(jq -n '{client_id: env.XRAY_ID, client_secret: env.XRAY_SECRET}' \
+         | curl -sSf https://xray.cloud.getxray.app/api/v2/authenticate -H 'Content-Type: application/json' --data @- | jq -er .)
+       clave=$(printf 'Authorization: Bearer %s\\n' "$token" \
+         | curl -sSf https://xray.cloud.getxray.app/api/v2/import/execution/cucumber/multipart -H @- \
+             -F info=@info.json -F results=@results/Cucumber.json | jq -er .key)
+       printf 'Authorization: Basic %s\\n' "$JIRA_BASIC" \
+         | curl -sSf -X POST "$JIRA_URL/rest/api/3/issue/$clave/attachments" -H 'X-Atlassian-Token: no-check' -H @- \
+             -F file=@results/reporteQA.pdf
      '''
    }
    ```

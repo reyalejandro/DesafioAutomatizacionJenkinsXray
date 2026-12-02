@@ -17,7 +17,8 @@ pipeline {
         stage('gradle') {
           steps {
             sh 'gradle --v'
-            sh 'gradle runWithCucumber -P tags=${tag}'
+            // Más tarde: "$tag" entre comillas para que una expresión con espacios llegue entera a Gradle
+            sh 'gradle runWithCucumber -P tags="$tag"'
           }
         }
         stage('Xray Gherkin Documentation Export') {

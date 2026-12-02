@@ -4,6 +4,8 @@
 # Además, ninguna llamada puede desactivar la verificación TLS (-k/--insecure) y los tokens van por stdin,
 # nunca como argumentos de curl (se verían con ps).
 # 2) Xray devuelve un error sin clave: el script tiene que cortar sin llamar a Jira.
+# 3) jira_token.txt hecho con base64 sin -w0 (un token real de ~192 caracteres sale en varias líneas):
+#    la cabecera Basic tiene que llegar en una sola línea.
 set -euo pipefail
 raiz=$(cd "$(dirname "$0")/.." && pwd)
 tmp=$(mktemp -d)
@@ -34,4 +36,10 @@ if CURL_LOG=$tmp/log2 RESPUESTA_IMPORT=$tmp/import.json PATH="$tmp/bin:$PATH" ba
   echo "FALLA: siguió sin clave de issue"; exit 1
 fi
 ! grep -q attachments "$tmp/log2" || { echo "FALLA: llamó a Jira sin clave"; cat "$tmp/log2"; exit 1; }
+
+echo '{"key":"PROJ-7"}' > import.json
+largo=$(printf 'usuario@dominio:%0192d' 0 | base64 | tr -d '\n')
+printf 'usuario@dominio:%0192d' 0 | base64 > jira_token.txt
+CURL_LOG=$tmp/log3 RESPUESTA_IMPORT=$tmp/import.json PATH="$tmp/bin:$PATH" bash "$raiz/loadReport.sh"
+grep -qx "Authorization: Basic $largo" "$tmp/log3.stdin" || { echo "FALLA: el token largo no llegó en una sola línea"; exit 1; }
 echo "loadReport.sh: OK"

@@ -12,7 +12,9 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']  # un cambio sólo de documentación no vuelve a correr contra el sitio de Tsoft
   pull_request:
+    paths-ignore: ['**.md']
   workflow_dispatch:
     inputs:
       tags:
@@ -24,7 +26,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}  # en main no se corta un deploy de Pages a la mitad
 
 jobs:
   pruebas:

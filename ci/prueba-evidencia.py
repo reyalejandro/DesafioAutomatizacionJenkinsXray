@@ -40,5 +40,5 @@ assert "date" not in json.loads(texto), "la evidencia publicada no lleva fecha"
 assert not re.search(r"\d{4}-\d{2}-\d{2}|\d{2}:\d{2}", texto), "la evidencia publicada no lleva fechas ni horas"
 
 code, _ = correr({**MOTIVOS, "@TEST_XRAY1-43": "java.lang.NullPointerException: driver"})
-assert code == 1, "un motivo de falla distinto del documentado tendría que poner el CI rojo"
+assert code == 1, "con un motivo de falla distinto del documentado evidencia.py tiene que salir con 1"
 print("evidencia.py: OK")

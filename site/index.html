@@ -41,12 +41,12 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:
 .ln{stroke:var(--acc);stroke-width:2.5;fill:none;stroke-dasharray:6 6;animation:flow 1s linear infinite}
 .ln.dim{stroke:var(--mut);opacity:.6}
 @keyframes flow{to{stroke-dashoffset:-12}}
-.st{animation:pulse 7s infinite}
-.st:nth-of-type(2){animation-delay:1s}.st:nth-of-type(3){animation-delay:2s}.st:nth-of-type(4){animation-delay:3s}.st:nth-of-type(5){animation-delay:4s}.st:nth-of-type(6){animation-delay:5s}
-@keyframes pulse{0%,12%{opacity:1}6%{opacity:.45}}
-.st:hover rect{stroke:var(--acc)}
+.st rect{animation:pulse 7s infinite}
+.st:nth-of-type(2) rect{animation-delay:1s}.st:nth-of-type(3) rect{animation-delay:2s}.st:nth-of-type(4) rect{animation-delay:3s}.st:nth-of-type(5) rect{animation-delay:4s}.st:nth-of-type(6) rect{animation-delay:5s}
+@keyframes pulse{0%,12%{stroke:var(--line)}6%{stroke:var(--acc)}}
+.st:hover rect{stroke:var(--acc)!important}
 .st.alt rect{stroke-dasharray:5 4}
-@media (prefers-reduced-motion:reduce){.ln,.st{animation:none}}
+@media (prefers-reduced-motion:reduce){.ln,.st rect{animation:none}}
 </style>
 </head>
 <body>
@@ -149,7 +149,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:
 <tr><td>Test → plan → execution traceability</td><td>Xray tags (<code>@TEST_XRAY1-42</code>, <code>-43</code>, <code>-44</code> and <code>@TESTPLAN_XRAY1-41</code>) plus <code>info.json</code> tie every run to Jira issues. Linking tests to a requirement is not in the repo; it would be done in Jira</td></tr>
 <tr><td>Pipeline as Code</td><td>Jenkinsfile and Actions workflows live in the repo</td></tr>
 <tr><td>Tag-based selective execution</td><td><code>-P tags=…</code> from Gradle, Jenkins or <code>workflow_dispatch</code>; <code>@Ignore</code> always excluded</td></tr>
-<tr><td>Continuous integration</td><td>Today every push to <code>main</code>, every pull request and every manual run compiles the project and runs its own tests on Linux and Windows (that decides green or red); separately, it runs the quick start against the live site and checks the result against the README as an observation</td></tr>
+<tr><td>Continuous integration</td><td>Today every push to <code>main</code> and every pull request (except documentation-only changes) and every manual run compile the project on Linux and Windows and run its own tests on Linux (that decides green or red); separately, it runs the quick start against the live site and checks the result against the README as an observation</td></tr>
 <tr><td>Automatic evidence (audit trail)</td><td>Screenshot per step, PDF and HTML on every run; kept 14 days as a CI artifact</td></tr>
 <tr><td>Config outside the code</td><td>In the original code the scripts read credentials from <code>cloud_auth.json</code> and <code>jira_token.txt</code> instead of hard-coding them, but those files were committed. Today they are git-ignored and the repo ships <code>cloud_auth.example.json</code>; the README proposes Jenkins credentials or CI secrets</td></tr>
 <tr><td>Least privilege and supply chain</td><td><code>contents: read</code> by default, Pages permissions only in its job, actions pinned by SHA</td></tr>
