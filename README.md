@@ -33,6 +33,8 @@ flowchart LR
 
 ## Paso a paso
 
+Para reconstruir el proyecto de 0 a 100 (requisitos, orden de cada archivo, comandos y salidas esperadas), ver [`docs/paso-a-paso.md`](docs/paso-a-paso.md). Resumen de cómo funciona:
+
 1. **Escenarios en Gherkin** ([`TsoftPage.feature`](src/test/resources/features/TsoftPage.feature)): tres escenarios sobre el sitio público de Tsoft. Cada uno lleva la etiqueta de su caso en Xray (`@TEST_XRAY1-42`, `-43`, `-44`) y la de su plan (`@TESTPLAN_XRAY1-41`), así se puede correr un caso o el plan entero.
 2. **Page Object** ([`src/test/java/pages`](src/test/java/pages)): una clase por pantalla con sus localizadores; [`SeleniumBase`](src/test/java/baseconfig/SeleniumBase.java) concentra esperas explícitas, clics y lecturas. Los *steps* ([`src/test/java/steps`](src/test/java/steps)) sólo llaman a esas páginas.
 3. **Navegador para servidores** ([`DriverManager.java`](src/test/java/baseconfig/DriverManager.java)): WebDriverManager baja el chromedriver que corresponde y Chrome corre headless con `--no-sandbox` y `--disable-dev-shm-usage`, las opciones que necesita dentro de un contenedor o un agente de CI.
@@ -70,6 +72,7 @@ flowchart LR
 | `ci/evidencia.py` | Compara cada escenario con lo documentado y escribe la evidencia para el resumen y la página |
 | `ci/prueba-loadReport.sh` | Prueba `loadReport.sh` con un `curl` falso, sin cuenta de Jira |
 | `site/index.html` | Página del proyecto en inglés (GitHub Pages) |
+| `docs/paso-a-paso.md` | Cómo armar el proyecto de 0 a 100, paso por paso |
 
 ## Inicio rápido
 

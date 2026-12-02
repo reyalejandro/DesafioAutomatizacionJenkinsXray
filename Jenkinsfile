@@ -22,7 +22,7 @@ pipeline {
         }
         stage('Xray Gherkin Documentation Export') {
           steps {
-            // 2026: el mismo script que se corre a mano (curl -f, jq, sin -k); antes estaba copiado acá
+            // Más tarde: el mismo script que se corre a mano (curl -f, jq, sin -k); antes estaba copiado acá
             sh 'bash loadReport.sh'
 
           }
