@@ -3,16 +3,17 @@
 Escribe la tabla en el resumen de la corrida y results/evidencia-<SO>.json, que el job de Pages
 publica para que la página muestre la última corrida real. Sale con 1 si no hay resultados, si
 algún escenario no coincide con ESPERADO o si el código de salida de Gradle no es coherente.
+Corre en el job «sitio-en-vivo», que es una observación: su falla no pone main en rojo.
 Uso: GRADLE_EXIT=<código> python3 ci/evidencia.py
 """
 import json
 import os
 import sys
 
-# Lo que dice el README en «Qué salió mal»: el sitio de Tsoft cambió desde 2023 y los tres
+# Lo que dice el README en «Qué salió mal»: el sitio de Tsoft cambió desde el código original y los tres
 # escenarios abren la home (paso 1) y fallan en el paso 2: SOLUCIONES por timeout y ADN TSOFT y
-# EVENTOS porque el link se lee vacío. Si cambia el paso o el motivo, el CI se pone rojo hasta
-# actualizar el README, la página y estas tablas.
+# EVENTOS porque el link se lee vacío. Si cambia el paso o el motivo, el job «sitio-en-vivo» falla
+# (y la página lo muestra) hasta actualizar el README, la página y estas tablas.
 ESPERADO = {
     "@TEST_XRAY1-42": "failed at step 2",
     "@TEST_XRAY1-43": "failed at step 2",

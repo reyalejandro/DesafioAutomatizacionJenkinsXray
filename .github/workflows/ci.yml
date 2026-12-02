@@ -1,9 +1,11 @@
-# Corre el «Inicio rápido» del README (runWithCucumber) en Linux y en Windows contra el sitio público de Tsoft,
-# compara cada escenario con lo que documenta el README (ci/evidencia.py) y prueba loadReport.sh con un curl falso.
+# Dos partes, para que main no quede en rojo por un cambio en un sitio de un tercero:
+# - job «pruebas» (bloquea): compila con gradlew y gradlew.bat y corre las pruebas propias
+#   (loadReport.sh con un curl falso y evidencia.py con un Cucumber.json armado a mano).
+# - job «sitio-en-vivo» (observación, continue-on-error): corre el «Inicio rápido» del README contra el sitio
+#   público de Tsoft en Linux y en Windows y ci/evidencia.py compara cada escenario con lo que documenta el README.
+#   Si no coincide, el job falla pero la corrida sigue verde; el resultado queda en el resumen y en la página.
 # En main, el job «pagina» publica site/ en GitHub Pages junto con la evidencia de esta misma corrida
 # (sólo en push o con los tags por defecto, para no publicar evidencia parcial).
-# Verde = compila, Chrome arranca, el reporte se genera y cada escenario termina como dice el README
-# (hoy los tres fallan en el paso 2 porque el sitio cambió desde 2023). El resultado real queda en el resumen.
 # La importación a Xray/Jira no corre acá: necesita una cuenta de Jira (ver README).
 name: CI
 
@@ -25,15 +27,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  escenarios:
+  pruebas:
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, windows-2025]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    env:
-      TAGS: ${{ inputs.tags || '@TESTPLAN_XRAY1-41' }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,6 +52,34 @@ jobs:
       - name: Probar evidencia.py (motivo de la falla, sin fechas)
         if: runner.os == 'Linux'
         run: python3 ci/prueba-evidencia.py
+      - name: Compilar con gradlew
+        if: runner.os == 'Linux'
+        run: bash gradlew --no-daemon compileTestJava
+      - name: Compilar con gradlew.bat
+        if: runner.os == 'Windows'
+        run: .\gradlew.bat --no-daemon compileTestJava
+
+  # Observación: el sitio es de un tercero, así que un cambio ahí no pone main en rojo.
+  sitio-en-vivo:
+    needs: pruebas
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      TAGS: ${{ inputs.tags || '@TESTPLAN_XRAY1-41' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
       - name: Inicio rápido con gradlew (Chrome headless del runner)
         if: runner.os == 'Linux'
         run: |
@@ -84,8 +112,8 @@ jobs:
           retention-days: 14
 
   pagina:
-    needs: escenarios
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.tags == '@TESTPLAN_XRAY1-41') }}
+    needs: [pruebas, sitio-en-vivo]
+    if: ${{ !cancelled() && needs.pruebas.result == 'success' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.tags == '@TESTPLAN_XRAY1-41') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
