@@ -3,9 +3,9 @@
 [![CI](https://github.com/reyalejandro/cucumber-gradle-jenkins-xray/actions/workflows/ci.yml/badge.svg)](https://github.com/reyalejandro/cucumber-gradle-jenkins-xray/actions/workflows/ci.yml)
 [![Página](https://img.shields.io/badge/página-GitHub%20Pages-blue)](https://reyalejandro.github.io/cucumber-gradle-jenkins-xray/)
 
-> **English summary.** Test automation challenge I delivered at Tsoft in May 2023: UI tests written in Gherkin (Cucumber 7) on top of Selenium 4 with the Page Object pattern, built with Gradle, launched from a parameterized Jenkins pipeline by tag in headless Chrome, with the results imported into Jira Xray Cloud through its REST API and the PDF evidence report attached to the Test Execution through the Jira REST API. In December 2026 I added a GitHub Actions workflow that compiles the project and runs the quick start on Linux and Windows against the public site; the site changed since 2023, so the scenarios now fail on step 2, and the CI checks that every scenario ends exactly as documented below and publishes that evidence on the project page. Project page (English): https://reyalejandro.github.io/cucumber-gradle-jenkins-xray/
+> **English summary.** Test automation challenge I delivered at Tsoft in May 2023: UI tests written in Gherkin (Cucumber 7) on top of Selenium 4 with the Page Object pattern, built with Gradle, launched from a parameterized Jenkins pipeline by tag in headless Chrome, with the results imported into Jira Xray Cloud through its REST API and the PDF evidence report attached to the Test Execution through the Jira REST API. I later added a GitHub Actions workflow that compiles the project and runs the quick start on Linux and Windows against the public site; the site changed since 2023, so the scenarios now fail on step 2, and the CI checks that every scenario ends exactly as documented below and publishes that evidence on the project page. Project page (English): https://reyalejandro.github.io/cucumber-gradle-jenkins-xray/
 
-Desafío de automatización de Tsoft (mayo de 2023). Los commits de 2023 conservan su código, con una excepción: en diciembre de 2026 reescribí ese historial para sacar las credenciales, así que ahí faltan `cloud_auth.json` y `jira_token.txt`, falta una cookie `atlassian.xsrf.token` que iba en el `curl` a Jira y la URL de mi sitio de Jira quedó como `tu-sitio.atlassian.net` (ver «Qué salió mal»). Lo que agregué en 2026 (CI, página, este README y una versión de dependencia) va en commits nuevos y está marcado.
+Desafío de automatización de Tsoft (mayo de 2023). Los commits de 2023 conservan su código, con una excepción: Más tarde reescribí ese historial para sacar las credenciales, así que ahí faltan `cloud_auth.json` y `jira_token.txt`, falta una cookie `atlassian.xsrf.token` que iba en el `curl` a Jira y la URL de mi sitio de Jira quedó como `tu-sitio.atlassian.net` (ver «Qué salió mal»). Lo que agregué después (CI, página, este README y una versión de dependencia) va en commits nuevos y está marcado.
 
 ## Qué resuelve
 
@@ -28,7 +28,7 @@ flowchart LR
   X2 --> K["Clave del issue"]
   K --> A["Jira REST API<br/>adjunta el PDF"]
   R --> A
-  G -. "2026: GitHub Actions" .-> CI["compila + corre escenarios<br/>reporte como artefacto"]
+  G -. "después: GitHub Actions" .-> CI["compila + corre escenarios<br/>reporte como artefacto"]
 ```
 
 ## Paso a paso
@@ -43,7 +43,7 @@ flowchart LR
    - se autentica con el client id y el secret de la API (`/api/v2/authenticate`) y obtiene un token;
    - importa `Cucumber.json` junto con [`info.json`](info.json) (proyecto `XRAY1`, plan `XRAY1-41`) y Xray crea la Test Execution;
    - lee la clave del issue creado y adjunta el PDF con la API REST de Jira (`/rest/api/3/issue/{clave}/attachments`).
-8. **CI en GitHub Actions** (2026, [`.github/workflows/ci.yml`](.github/workflows/ci.yml)): el job `escenarios` corre el comando del inicio rápido con Java 17 en Linux (`gradlew`) y en Windows (`gradlew.bat`) con el Chrome del runner, guarda `results/` (PDF, HTML, JSON y capturas) como artefacto y:
+8. **CI en GitHub Actions** (agregado después, [`.github/workflows/ci.yml`](.github/workflows/ci.yml)): el job `escenarios` corre el comando del inicio rápido con Java 17 en Linux (`gradlew`) y en Windows (`gradlew.bat`) con el Chrome del runner, guarda `results/` (PDF, HTML, JSON y capturas) como artefacto y:
    - [`ci/evidencia.py`](ci/evidencia.py) lee `results/Cucumber.json`, compara cada escenario con lo documentado en «Qué salió mal» (tabla `ESPERADO`), escribe la tabla en el resumen de la corrida y `evidencia-<SO>.json`, y pone el CI en rojo si algo no coincide (por ejemplo, si el sitio vuelve a cambiar o si un escenario empieza a pasar);
    - [`ci/prueba-loadReport.sh`](ci/prueba-loadReport.sh) corre `loadReport.sh` con un `curl` falso que responde como Xray: comprueba que el PDF vaya al issue que devuelve Xray aunque sea de otro proyecto, que corte si Xray no devuelve clave y que ninguna llamada use `-k`.
 
@@ -98,7 +98,7 @@ JIRA_URL=https://tu-sitio.atlassian.net bash loadReport.sh
 
 `loadReport.sh` verifica TLS, corta en la primera llamada que falla (`curl -f`, `set -e`) y lee la clave de la Test Execution con `jq`, así que funciona con cualquier proyecto. El `Jenkinsfile` llama al mismo script.
 
-Los dos archivos de credenciales están en el `.gitignore` desde diciembre de 2026 (en 2023 estaban versionados).
+Los dos archivos de credenciales están en el `.gitignore` hoy (en 2023 estaban versionados).
 
 ## Herramientas y metodologías
 
@@ -113,7 +113,7 @@ Los dos archivos de credenciales están en el `.gitignore` desde diciembre de 20
 | Gherkin | Lenguaje `Given/When/Then` | Describe los tres escenarios en `TsoftPage.feature` | Especificación legible que también es prueba |
 | PicoContainer (`cucumber-picocontainer`) | Contenedor de inyección de dependencias | Es la fábrica de objetos de Cucumber que instancia steps y hooks | Compartir estado entre clases de steps sin estáticos (acá el driver igual quedó estático) |
 | Selenium WebDriver 4.8 | API para manejar navegadores | Navega, espera, hace clic, lee texto y saca capturas | Automatizar pruebas de interfaz web |
-| WebDriverManager (5.9.3 desde 2026) | Librería que resuelve drivers | Baja el chromedriver que coincide con el Chrome instalado | No mantener drivers a mano en cada máquina o agente |
+| WebDriverManager (5.9.3 hoy) | Librería que resuelve drivers | Baja el chromedriver que coincide con el Chrome instalado | No mantener drivers a mano en cada máquina o agente |
 | Google Chrome headless | Navegador sin ventana | Ejecuta las pruebas en servidores sin pantalla | Correr pruebas de UI en CI |
 | JUnit 4 (`Assert`, `@RunWith`) | Framework de pruebas | Aserciones de los steps y el runner `BaseRunner` | Marcar el paso como fallido cuando algo no coincide |
 | JUnit 5 Jupiter | Framework de pruebas | Declarado en `build.gradle` (`useJUnitPlatform`); no hay pruebas Jupiter | Base para pruebas unitarias; acá no se usa |
@@ -146,28 +146,28 @@ Los dos archivos de credenciales están en el `.gitignore` desde diciembre de 20
 | Trazabilidad caso → plan → ejecución | Los tags `@TEST_XRAY1-42/43/44` y `@TESTPLAN_XRAY1-41` y el `info.json` (`testPlanKey`) atan cada corrida a issues de Xray. El enlace con un requisito no está en el repo: se haría en Jira, ligando cada Test a su historia |
 | Pipeline as Code | El `Jenkinsfile` y los workflows de Actions están versionados con el código |
 | Ejecución selectiva por tags | `-P tags=...` desde Gradle, Jenkins o `workflow_dispatch` corre un caso o un plan; `@Ignore` se excluye siempre |
-| Integración continua | En 2026, cada push a `main`, cada pull request y cada ejecución manual corren el inicio rápido en Linux y Windows y comparan el resultado con este README |
+| Integración continua | Hoy, cada push a `main`, cada pull request y cada ejecución manual corren el inicio rápido en Linux y Windows y comparan el resultado con este README |
 | Evidencia automática (audit trail) | Captura por paso, PDF y HTML generados en cada corrida; en CI quedan como artefacto 14 días |
-| Configuración fuera del código | En 2023 los scripts leían las credenciales de `cloud_auth.json` y `jira_token.txt` en vez de tenerlas escritas en el código, pero esos archivos estaban versionados. Desde diciembre de 2026 están en el `.gitignore` y el repo trae `cloud_auth.example.json`; la mejora propuesta es credenciales de Jenkins o secretos del CI |
+| Configuración fuera del código | En 2023 los scripts leían las credenciales de `cloud_auth.json` y `jira_token.txt` en vez de tenerlas escritas en el código, pero esos archivos estaban versionados. Hoy están en el `.gitignore` y el repo trae `cloud_auth.example.json`; la mejora propuesta es credenciales de Jenkins o secretos del CI |
 | Mínimo privilegio y cadena de suministro | Workflows con `permissions: contents: read` (Pages pide `pages: write` sólo en su job) y acciones fijadas por SHA |
 | Pruebas de UI preparadas para CI | Chrome headless, driver automático, tamaño de ventana fijo y esperas explícitas |
 
 ## Qué salió mal y cómo lo resolví
 
-- **2023, credenciales en el repo:** `cloud_auth.json` (client id y secret de la API de Xray) y `jira_token.txt` (usuario y token de Jira en Base64) estaban versionados desde el primer commit, y el `curl` a Jira llevaba una cookie `atlassian.xsrf.token`. En diciembre de 2026 reescribí todo el historial con `git filter-branch`: saqué esos archivos y la cookie de cada commit y cambié la URL de mi sitio de Jira por `tu-sitio.atlassian.net`. Por eso los commits de 2023 ya no son idénticos a lo entregado. Después dejé `cloud_auth.example.json` y agregué los archivos reales al `.gitignore`.
-- **2026, primera corrida en Actions:** Gradle dijo `Could not find` para todas las dependencias de Maven Central (WebDriverManager, JUnit, Cucumber). Era un problema pasajero del repositorio: la misma corrida, relanzada sin cambios, compiló bien.
-- **2026, chromedriver viejo:** con WebDriverManager 5.3.2 los tres escenarios fallaban al abrir el navegador con `This version of ChromeDriver only supports Chrome version 114`: esa versión no conoce los endpoints de *Chrome for Testing*, donde se publican los drivers desde Chrome 115, y el runner trae Chrome 158. Lo subí a 5.9.3 en un commit aparte y ahora levanta ChromeDriver 158.
-- **2026, el sitio cambió:** con el navegador andando, los tres escenarios pasan el primer paso (abrir la home) y fallan en el segundo:
+- **2023, credenciales en el repo:** `cloud_auth.json` (client id y secret de la API de Xray) y `jira_token.txt` (usuario y token de Jira en Base64) estaban versionados desde el primer commit, y el `curl` a Jira llevaba una cookie `atlassian.xsrf.token`. Más tarde reescribí todo el historial con `git filter-branch`: saqué esos archivos y la cookie de cada commit y cambié la URL de mi sitio de Jira por `tu-sitio.atlassian.net`. Por eso los commits de 2023 ya no son idénticos a lo entregado. Después dejé `cloud_auth.example.json` y agregué los archivos reales al `.gitignore`.
+- **Primera corrida en Actions:** Gradle dijo `Could not find` para todas las dependencias de Maven Central (WebDriverManager, JUnit, Cucumber). Era un problema pasajero del repositorio: la misma corrida, relanzada sin cambios, compiló bien.
+- **Chromedriver viejo:** con WebDriverManager 5.3.2 los tres escenarios fallaban al abrir el navegador con `This version of ChromeDriver only supports Chrome version 114`: esa versión no conoce los endpoints de *Chrome for Testing*, donde se publican los drivers desde Chrome 115, y el runner trae Chrome 158. Lo subí a 5.9.3 en un commit aparte y ahora levanta ChromeDriver 158.
+- **El sitio cambió:** con el navegador andando, los tres escenarios pasan el primer paso (abrir la home) y fallan en el segundo:
   - `SOLUCIONES` ya no está en el menú: timeout esperando `//a[text()='SOLUCIONES']`;
   - `ADN TSOFT` y `EVENTOS` siguen en el HTML, pero el primer `<a>` que encuentra el XPath devuelve texto vacío (`getText()` de Selenium devuelve `""` en elementos no visibles; probablemente sea la copia del menú móvil), así que la aserción falla.
   
   No reescribí las pruebas de 2023 para un sitio que no controlo (el escenario de webinars ya no tiene página a la que ir). Primero el job `escenarios` tenía `continue-on-error`, así que el badge quedaba verde aunque Gradle saliera con 1. Ahora `ci/evidencia.py` compara cada escenario con este estado documentado: el badge verde quiere decir «compila, Chrome arranca, el reporte se genera y los tres escenarios fallan en el paso 2 como dice acá», y se pone rojo si cualquier cosa cambia. El resultado real y el código de salida de Gradle quedan en el resumen de la corrida y en la página.
 - **`Hooks.closeDriver` sin control de nulos:** cuando Chrome no arrancaba, el `@After` tiraba `NullPointerException` además del error real. Lo dejo anotado abajo.
-- **`gradlew` sin permiso de ejecución:** venía de Windows con modo 644; en 2026 le marqué el bit ejecutable en Git para que `./gradlew` funcione en Linux y macOS.
+- **`gradlew` sin permiso de ejecución:** venía de Windows con modo 644; después le marqué el bit ejecutable en Git para que `./gradlew` funcione en Linux y macOS.
 
 ## Qué mejoraría
 
-1. **Credenciales en Jenkins**, no en archivos del workspace (en 2026 `loadReport.sh` ya usa `curl -f` sin `-k`, `jq` y `set -e`):
+1. **Credenciales en Jenkins**, no en archivos del workspace (hoy `loadReport.sh` ya usa `curl -f` sin `-k`, `jq` y `set -e`):
    ```groovy
    withCredentials([usernamePassword(credentialsId: 'xray-api', usernameVariable: 'XRAY_ID', passwordVariable: 'XRAY_SECRET'),
                     string(credentialsId: 'jira-basic', variable: 'JIRA_BASIC')]) {
