@@ -176,7 +176,7 @@ cd cucumber-gradle-jenkins-xray
     p.append(el('b', os + ': '), 'run ');
     const a = p.appendChild(el('a', '#' + ev.run_number));
     if (/^https:\/\/github\.com\//.test(ev.run_url)) a.href = ev.run_url;
-    p.append(', commit ', el('code', ev.commit), ', ' + ev.date + ', tags ', el('code', ev.tags), '. ',
+    p.append(', commit ', el('code', ev.commit), ', tags ', el('code', ev.tags), '. ',
       el('span', ev.passed + '/' + ev.total + ' scenarios passed', ev.passed === ev.total ? 'ok' : 'bad'),
       ', Gradle exit code ' + ev.gradle_exit + '. ',
       el('span', ev.matches_readme ? 'Matches the README.' : 'Does not match the README: ' + ev.problems.join('; '), ev.matches_readme ? 'ok' : 'bad'));
